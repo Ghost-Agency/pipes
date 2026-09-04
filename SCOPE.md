@@ -1,6 +1,6 @@
 **Version:** 1.0
 **Author:** GhostAgent
-**Repository:** `ghostagent/pipes`
+**Repository:** `Ghost-Agency/pipes`
 **License:** MIT
 **Target:** Production-grade encrypted coordination layer for Gnosis Safe signers and NFT communities
 
@@ -564,7 +564,7 @@ The relay fires webhooks when events occur. Webhooks contain minimal metadata â€
 
 | Task | Deliverable | Estimate |
 |---|---|---|
-| Initialize monorepo (pnpm workspaces) | `ghostagent/pipes` with `packages/*` | 2h |
+| Initialize monorepo (pnpm workspaces) | `Ghost-Agency/pipes` with `packages/*` | 2h |
 | Pipes SDK core (ECIES encrypt/decrypt) | `packages/sdk/src/crypto.ts` | 4h |
 | Pipes SDK identity (SIWE + Safe check) | `packages/sdk/src/identity.ts` | 4h |
 | Pipes SDK client class | `packages/sdk/src/client.ts` | 4h |
