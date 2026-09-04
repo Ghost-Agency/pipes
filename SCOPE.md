@@ -35,18 +35,22 @@ Pipes is an operator-blind encrypted coordination protocol for Ethereum wallets.
 > provide. `nftfax.app` is the consumer proof-of-concept, per the
 > [GIP](https://forum.gnosis.io/t/gip-xxx-should-gnosisdao-fund-pipes-encrypted-coordination-infrastructure-for-safe-signers/12444).
 >
-> One correction that affects Phase 0 below: **the curve differs from this
-> document's SDK spec.** The relay implements ECIES over **P-256 (secp256r1)**,
-> because the Web Crypto API does not expose secp256k1. Section 3.1 specifies
-> `@noble/secp256k1` (Ethereum's curve). These are not interoperable as
-> written, so `packages/sdk/src/crypto.ts` cannot simply be written to the spec
-> below and dropped in.
+> **The curve mismatch this note previously flagged is resolved.** The relay
+> originally implemented ECIES over P-256 (secp256r1), because the Web Crypto
+> API does not expose secp256k1, which conflicted with Section 3.1's
+> `@noble/secp256k1` SDK spec. `packages/relay` now uses **secp256k1** (envelope
+> v2), so a signer's existing Safe key is their encryption key and the SDK spec
+> below is directly implementable. P-256 is retained as v1 for decryption only,
+> because ciphertext encrypted under it exists at rest.
 >
-> Migrating the relay to secp256k1 is the preferred resolution, because it is
-> what makes a signer's existing Safe key their encryption key — removing the
-> relay from key distribution and delivering the operator-blind property this
-> document claims. Until then, encryption is not cryptographically bound to
-> Safe signer identity. This should be treated as Phase 0 work.
+> `identity.ts` recovers a recipient's public key from a signature and verifies
+> it against their address, which is what removes the relay from key
+> distribution.
+>
+> **Outstanding:** the deployed relay has not been switched over yet — it still
+> issues v1 envelopes and reads recipient keys from its own KV registry. Until
+> that lands, the operator-blind guarantees in Section 1 describe the reference
+> implementation, not the live deployment. This is the first Phase 0 task.
 
 ### This Scope Covers
 - Formalizing the relay as an open-source protocol
