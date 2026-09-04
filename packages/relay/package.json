@@ -1,0 +1,27 @@
+{
+  "name": "@pipes/relay",
+  "version": "0.1.0",
+  "description": "Operator-blind encryption primitives for the Pipes coordination relay. ECIES, edge sealing and metadata-private topic derivation, with zero runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "keywords": [
+    "ecies",
+    "encryption",
+    "web-crypto",
+    "operator-blind",
+    "gnosis-safe",
+    "privacy"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
