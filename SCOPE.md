@@ -157,6 +157,62 @@ Sender                      Relay                      Recipient
   │                           │──► "3/5 ack'd" ─────────►│
 ```
 
+### Dependency Tiers
+
+> **Pipes is designed to operate without a centralized indexing service. The
+> relay uses direct on-chain RPC verification and local caching as its base
+> path, while Envio is an optional acceleration and analytics layer. Hosted
+> and self-hosted indexers can improve discovery and historical queries
+> without becoming a requirement for encrypted message delivery or Safe
+> authorization.**
+
+The tiers, in order of trust:
+
+1. **Core relay** — stateless, encrypted, deployable with Docker. Depends only
+   on an RPC provider (configurable endpoints). No indexer, database, or
+   hosted account in the trust or availability model.
+2. **Authorization layer** — validates Safe ownership with direct RPC calls
+   (`getOwners()`, `ownerOf()`, module config) plus brief local caching.
+   Channel access decisions need *current* on-chain state, not history, so
+   signer rotation stays authoritative on-chain and an indexer is never on
+   the authorization path.
+3. **Optional indexer (Envio)** — historical events, Safe discovery,
+   analytics, dashboards, operational reporting. Acceleration only.
+4. **Fallback** — `eth_call`/`eth_getLogs` plus disk cache whenever the
+   indexer is unavailable. Every consumer of indexed data must degrade to
+   this path automatically.
+5. **Optional self-hosted Envio** — a performance/convenience upgrade for
+   operators who want predictable infrastructure, not a requirement for
+   message delivery or privacy.
+
+#### Repository layout
+
+```
+pipes/
+  relay/
+  sdk/
+  deploy/
+  integrations/
+    envio/            # optional indexer config, schema, handlers
+  ops/
+    docker-compose.relay.yml      # standard quick start
+    docker-compose.indexer.yml    # OPTIONAL — not required by quick start
+```
+
+#### Deployment modes
+
+| Mode | Dependencies | Intended use |
+|---|---|---|
+| Minimal relay | Relay + RPC endpoint + disk cache | Default, easiest self-hosted deployment |
+| Relay with hosted indexer | Relay + Envio GraphQL + RPC fallback | Fast production queries and analytics |
+| Fully self-hosted | Relay + RPC + self-hosted Envio stack | Operators wanting predictable infrastructure |
+| Development | Local RPC/anvil + relay | Testing and integration work |
+
+A fresh operator must be able to deploy Pipes with Docker, an RPC URL, and no
+hosted account. Reference implementation of the fallback pattern:
+`nftfax/app/api/tray/leaderboard/route.ts` (`ENVIO_GRAPHQL_URL` optional,
+automatic `eth_getLogs` + disk-cache fallback).
+
 ---
 
 ## 3. Component Specifications
