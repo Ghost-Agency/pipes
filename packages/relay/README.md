@@ -6,7 +6,7 @@ relay running in production behind `nftmail.box` / `worker.nftmail.box`.
 Symmetric encryption, hashing and key derivation use the Web Crypto API
 (`crypto.subtle`). Curve operations use [`@noble/curves`]; Ethereum address
 derivation uses keccak-256 from [`@noble/hashes`]. It runs unmodified on
-Cloudflare Workers, Bun, Deno, Node 18+ and in browsers.
+Cloudflare Workers, Bun, Deno, Node 22.6+ and in browsers.
 
 [`@noble/hashes`]: https://github.com/paulmillr/noble-hashes
 [`@noble/curves`]: https://github.com/paulmillr/noble-curves

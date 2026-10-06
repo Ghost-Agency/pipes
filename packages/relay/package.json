@@ -1,20 +1,35 @@
 {
   "name": "@pipes/relay",
   "version": "0.1.0",
-  "description": "Operator-blind encryption primitives for the Pipes coordination relay. secp256k1 ECIES keyed by Ethereum wallet identity, edge sealing and metadata-private topic derivation.",
+  "description": "Client-side secp256k1 ECIES and Ethereum signer-identity primitives for the Pipes coordination relay.",
   "license": "MIT",
   "type": "module",
-  "main": "src/index.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ghost-Agency/pipes.git",
+    "directory": "packages/relay"
+  },
+  "homepage": "https://github.com/Ghost-Agency/pipes/tree/main/packages/relay",
+  "bugs": "https://github.com/Ghost-Agency/pipes/issues",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "files": [
     "src",
-    "README.md"
+    "test",
+    "README.md",
+    "tsconfig.json"
   ],
   "keywords": [
     "ecies",
     "encryption",
     "secp256k1",
     "web-crypto",
-    "operator-blind",
     "gnosis-safe",
     "ethereum",
     "privacy"

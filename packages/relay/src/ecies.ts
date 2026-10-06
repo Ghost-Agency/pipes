@@ -33,9 +33,9 @@ import { secp256k1 as secp } from '@noble/curves/secp256k1.js';
 
 // --- Helpers ---
 
-function hexToBytes(hex: string): Uint8Array {
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
   const clean = hex.startsWith('0x') ? hex.slice(2) : hex;
-  const bytes = new Uint8Array(clean.length / 2);
+  const bytes = new Uint8Array(new ArrayBuffer(clean.length / 2));
   for (let i = 0; i < bytes.length; i++) {
     bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
   }
@@ -44,17 +44,6 @@ function hexToBytes(hex: string): Uint8Array {
 
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function concatBytes(...arrays: Uint8Array[]): Uint8Array {
-  const total = arrays.reduce((sum, a) => sum + a.length, 0);
-  const result = new Uint8Array(total);
-  let offset = 0;
-  for (const arr of arrays) {
-    result.set(arr, offset);
-    offset += arr.length;
-  }
-  return result;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -150,7 +139,10 @@ function wrapP256PrivateKey(rawKey: Uint8Array): ArrayBuffer {
     0x02, 0x01, 0x01, // INTEGER 1 (version)
     0x04, 0x20, // OCTET STRING (32 bytes) — the actual private key
   ]);
-  return concatBytes(prefix, rawKey).buffer;
+  const wrapped = new Uint8Array(new ArrayBuffer(prefix.length + rawKey.length));
+  wrapped.set(prefix);
+  wrapped.set(rawKey, prefix.length);
+  return wrapped.buffer;
 }
 
 // Derive shared AES-256 key from ECDH
@@ -355,7 +347,7 @@ async function deriveSharedKeySecp(
 
   const keyMaterial = await crypto.subtle.importKey(
     'raw',
-    sharedX as unknown as ArrayBuffer,
+    sharedX,
     'HKDF',
     false,
     ['deriveKey'],
@@ -366,7 +358,7 @@ async function deriveSharedKeySecp(
       name: 'HKDF',
       hash: 'SHA-256',
       salt: new TextEncoder().encode('pipes-ecies-v2'),
-      info: hexToBytes(ephemeralPublicKeyHex + recipientPublicKeyHex) as unknown as ArrayBuffer,
+      info: hexToBytes(ephemeralPublicKeyHex + recipientPublicKeyHex),
     },
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
@@ -435,7 +427,7 @@ async function decryptSecp(
   const decrypted = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: hexToBytes(envelope.iv), tagLength: 128 },
     aesKey,
-    hexToBytes(envelope.ciphertext) as unknown as ArrayBuffer,
+    hexToBytes(envelope.ciphertext),
   );
 
   const plaintext = new TextDecoder().decode(decrypted);

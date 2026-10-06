@@ -1,12 +1,12 @@
 # Pipes
 
-Encrypted, operator-blind coordination for Gnosis Safe signers.
+Client-side encrypted coordination primitives for Gnosis Safe signers.
 
 Safe secures execution. The coordination that precedes execution — discussing
 the payload, confirming who signs, tracking quorum — happens on Discord,
 Telegram and Signal, which leak metadata, are not bound to signer identity, and
-require manual offboarding when a signer rotates out. Pipes closes that gap
-with a relay that cannot read the messages it carries.
+require manual offboarding when a signer rotates out. Pipes is designed to close
+that gap with a relay that stores ciphertext rather than plaintext.
 
 - Funding proposal: [GIP: Should GnosisDAO fund Pipes?](https://forum.gnosis.io/t/gip-xxx-should-gnosisdao-fund-pipes-encrypted-coordination-infrastructure-for-safe-signers/12444)
 - Consumer proof-of-concept: [nftfax.app](https://nftfax.app) — a collaborative art relay game on Base, built on this relay to exercise it with real traffic
@@ -15,7 +15,7 @@ with a relay that cannot read the messages it carries.
 
 | Path | Contents |
 |---|---|
-| `packages/relay/` | Encryption primitives extracted from the production relay: secp256k1 ECIES, signer-identity binding, edge sealing, metadata-private topic derivation. |
+| `packages/relay/` | Encryption primitives extracted from the production relay: secp256k1 ECIES, signer-identity binding, edge sealing and deterministic topic derivation. |
 | `SCOPE.md` | Full implementation scope: Safe module, HOPR/Gnosis VPN transport, SDK, reference UI, audit and deployment plan. |
 
 ## Status
